@@ -1,0 +1,2585 @@
+/*
+ * CartWin: the admin page.
+ *
+ * One page with a bar of tabs, in the look of the CartFlows plugins: a white bar with an orange
+ * mark, a light grey-blue background, white cards with soft corners, orange for what is active.
+ * Everything is scoped to the plugin's page (.cartwin-screen on the body, .cartwin-app around it).
+ */
+
+.cartwin-screen {
+	--cb-bg: #eef2f7;
+	--cb-card: #fff;
+	--cb-line: #e5e7eb;
+	--cb-line-soft: #f0f2f5;
+	--cb-head: #f3f4f6;
+	--cb-text: #111827;
+	--cb-text-2: #4b5563;
+	--cb-text-3: #6b7280;
+	--cb-accent: #f06434;
+	--cb-accent-dark: #ed4d22;
+	--cb-accent-soft: #fdf1ec;
+	--cb-amber: #f6b93b;
+	--cb-green: #15803d;
+	--cb-green-bg: #dcfce7;
+	--cb-red: #b91c1c;
+	--cb-red-bg: #fee2e2;
+	--cb-yellow: #b45309;
+	--cb-yellow-bg: #fef3c7;
+	--cb-blue: #1d4ed8;
+	--cb-blue-bg: #dbeafe;
+	--cb-radius: 12px;
+	--cb-radius-sm: 8px;
+	--cb-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
+	--cb-font: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+/* The whole screen: the page starts at the edge of the admin menu, on the light background. */
+
+.cartwin-screen #wpcontent {
+	padding-left: 0;
+}
+
+.cartwin-screen #wpbody-content {
+	padding-bottom: 0;
+}
+
+.cartwin-screen #wpfooter {
+	display: none;
+}
+
+.cartwin-screen #wpwrap,
+.cartwin-screen #wpbody {
+	background: var(--cb-bg);
+}
+
+.cartwin-app {
+	color: var(--cb-text);
+	font-family: var(--cb-font);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.cartwin-app a {
+	color: var(--cb-text);
+	text-decoration: none;
+	transition: color 0.15s;
+}
+
+.cartwin-app a:hover,
+.cartwin-app a:focus {
+	color: var(--cb-accent);
+	box-shadow: none;
+	outline: none;
+}
+
+.cartwin-app a:focus-visible {
+	box-shadow: 0 0 0 2px var(--cb-accent);
+	border-radius: 4px;
+}
+
+.cartwin-app p {
+	margin: 0 0 12px;
+}
+
+.cartwin-icon {
+	display: inline-block;
+	margin-right: 4px;
+	vertical-align: -3px;
+}
+
+/* ------------------------------------------------------------------ *
+ * The bar with the tabs
+ * ------------------------------------------------------------------ */
+
+.cartwin-topbar {
+	position: sticky;
+	top: 0;
+	z-index: 500;
+	display: flex;
+	height: auto;
+	min-height: 62px;
+	padding: 0 24px;
+	background: var(--cb-card);
+	border-bottom: 1px solid var(--cb-line);
+	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+	align-items: stretch;
+	box-sizing: border-box;
+}
+
+.cartwin-logo {
+	display: inline-flex;
+	width: 30px;
+	height: 30px;
+	margin-right: 22px;
+	background: var(--cb-accent);
+	border-radius: 8px;
+	color: #fff;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	align-self: center;
+}
+
+.cartwin-logo:hover,
+.cartwin-logo:focus {
+	color: #fff;
+	opacity: 0.9;
+}
+
+/* The brand lockup (icon and wordmark) at the right end of the bar. It yields to the tabs on narrow screens. */
+.cartwin-brand {
+	align-self: center;
+	height: 36px;
+	width: auto;
+	border-radius: 4px;
+}
+
+@media ( max-width: 1366px ) {
+	.cartwin-brand {
+		display: none;
+	}
+}
+
+/* The promo links of the bar end give way before the tabs are allowed to wrap. */
+@media ( max-width: 1200px ) {
+	.cartwin-stars {
+		display: none;
+	}
+}
+
+/* On mid widths the tabs condense their padding first, so one row still holds. */
+@media ( max-width: 1100px ) {
+	.cartwin-tab {
+		padding: 0 12px;
+	}
+}
+
+/* The support card spans the whole row and lays out as icon left, text right. */
+.cartwin-grid > .cartwin-card-support {
+	grid-column: 1 / -1;
+}
+
+.cartwin-card-support .cartwin-card-head {
+	justify-content: flex-start;
+	align-items: center;
+	gap: 18px;
+}
+
+.cartwin-card-support .cartwin-card-title {
+	font-size: 19px;
+}
+
+.cartwin-card-support .cartwin-card-logo {
+	flex: none;
+	width: 64px;
+	height: 64px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+	border-radius: 16px;
+}
+
+/* No overflow here: a menu that opens from a tab has to be able to hang below the bar. */
+.cartwin-tabs {
+	display: flex;
+	min-width: 0;
+	flex-wrap: wrap;
+	align-items: stretch;
+}
+
+.cartwin-tab {
+	display: inline-flex;
+	height: 62px;
+	padding: 0 18px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 8px 8px 0 0;
+	color: var(--cb-text-2) !important;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	box-sizing: border-box;
+	align-items: center;
+	gap: 4px;
+	transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+.cartwin-tab:hover,
+.cartwin-tab:focus {
+	background: var(--cb-head);
+	color: var(--cb-text) !important;
+}
+
+.cartwin-tab.is-active {
+	color: var(--cb-text) !important;
+	border-bottom-color: var(--cb-accent);
+}
+
+/* "Reports" holds three tabs of its own. */
+
+.cartwin-menu {
+	position: relative;
+	display: flex;
+}
+
+.cartwin-menu:hover .cartwin-submenu,
+.cartwin-menu:focus-within .cartwin-submenu,
+.cartwin-menu.is-open .cartwin-submenu {
+	display: block;
+}
+
+.cartwin-submenu {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 600;
+	min-width: 210px;
+	padding: 8px;
+	background: var(--cb-card);
+	border: 1px solid var(--cb-line);
+	border-radius: 12px;
+	box-shadow: 0 10px 15px -3px rgba(17, 24, 39, 0.1), 0 4px 6px -4px rgba(17, 24, 39, 0.1);
+}
+
+.cartwin-subtab {
+	display: block;
+	padding: 9px 14px;
+	border-radius: 8px;
+	color: var(--cb-text-2) !important;
+	font-size: 14px;
+	font-weight: 500;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.cartwin-subtab:hover,
+.cartwin-subtab:focus {
+	background: var(--cb-head);
+	color: var(--cb-text) !important;
+}
+
+.cartwin-subtab.is-active {
+	background: var(--cb-accent-soft);
+	color: var(--cb-text) !important;
+}
+
+/* The chevron of "Reports" rides along the label of its tab. */
+.cartwin-chevron {
+	margin-top: 1px;
+	opacity: 0.7;
+}
+
+.cartwin-bar-end {
+	display: flex;
+	margin-left: auto;
+	padding-left: 16px;
+	align-items: center;
+	gap: 10px;
+	flex: none;
+}
+
+.cartwin-free {
+	padding: 2px 10px;
+	background: var(--cb-green-bg);
+	border-radius: 999px;
+	color: var(--cb-green);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.cartwin-stars {
+	color: var(--cb-accent) !important;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.cartwin-stars:hover {
+	color: var(--cb-accent-dark) !important;
+}
+
+.cartwin-stars-glyph {
+	color: #f59e0b;
+	letter-spacing: 1px;
+}
+
+.cartwin-stars:hover .cartwin-stars-glyph {
+	color: var(--cb-accent);
+}
+
+.cartwin-promo {
+	display: flex;
+	margin-top: 4px;
+	padding: 12px 18px;
+	background: var(--cb-card);
+	border: 1px dashed var(--cb-line);
+	border-radius: var(--cb-radius);
+	color: var(--cb-text-3);
+	font-size: 13px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 20px;
+}
+
+.cartwin-promo strong {
+	color: var(--cb-text);
+	font-weight: 600;
+}
+
+.cartwin-promo a,
+.cartwin-alert a {
+	color: var(--cb-accent) !important;
+	font-weight: 600;
+}
+
+.cartwin-promo a:hover,
+.cartwin-alert a:hover {
+	color: var(--cb-accent-dark) !important;
+}
+
+.cartwin-alert .cartwin-dismiss {
+	color: var(--cb-text-3) !important;
+	font-weight: 500;
+}
+
+.cartwin-alert .cartwin-dismiss:hover {
+	color: var(--cb-text-2) !important;
+}
+
+.cartwin-card-support .cartwin-actions {
+	margin-bottom: 0;
+}
+
+.cartwin-card-support .button .cartwin-stars-glyph {
+	margin-right: 2px;
+}
+
+.cartwin-pill {
+	padding: 2px 10px;
+	background: var(--cb-head);
+	border: 1px solid var(--cb-line);
+	border-radius: 999px;
+	color: var(--cb-text-2);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ *
+ * Content, cards
+ * ------------------------------------------------------------------ */
+
+.cartwin-content {
+	padding: 24px;
+	box-sizing: border-box;
+}
+
+.cartwin-card {
+	margin-bottom: 24px;
+	background: var(--cb-card);
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius);
+	box-shadow: var(--cb-shadow);
+}
+
+.cartwin-card-head {
+	display: flex;
+	padding: 18px 24px 14px;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.cartwin-card-head .cartwin-card-subtitle {
+	flex-basis: 100%;
+	margin: -4px 0 0;
+}
+
+.cartwin-card-title {
+	margin: 0;
+	color: var(--cb-text);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.cartwin-card-subtitle,
+.cartwin-card-intro {
+	margin: 0;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+.cartwin-app .cartwin-card-intro {
+	margin: 0;
+	padding: 0 24px 12px;
+}
+
+.cartwin-card-body {
+	padding: 2px 24px 22px;
+}
+
+.cartwin-card-body > :last-child,
+.cartwin-actions > :last-child {
+	margin-bottom: 0;
+}
+
+.cartwin-card-foot {
+	padding: 14px 24px;
+	border-top: 1px solid var(--cb-line-soft);
+}
+
+.cartwin-card-text {
+	color: var(--cb-text-2);
+	font-size: 14px;
+}
+
+.cartwin-card-note {
+	margin-top: 10px;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+.cartwin-card-amount {
+	color: var(--cb-text);
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.cartwin-actions {
+	display: flex;
+	margin: 14px 0 12px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-stack {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+}
+
+.cartwin-stack > .cartwin-card:last-child {
+	margin-bottom: 0;
+}
+
+.cartwin-grid {
+	display: grid;
+	margin-bottom: 24px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	align-items: start;
+}
+
+.cartwin-grid > .cartwin-stack,
+.cartwin-grid > .cartwin-card {
+	min-width: 0;
+	margin-bottom: 0;
+}
+
+.cartwin-grid-main {
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.cartwin-grid-side {
+	grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+/* Above the cards of a detail screen. */
+
+.cartwin-back {
+	display: inline-flex;
+	margin-bottom: 10px;
+	color: var(--cb-text-2) !important;
+	font-size: 13px;
+	font-weight: 500;
+	align-items: center;
+}
+
+.cartwin-back:hover {
+	color: var(--cb-accent) !important;
+}
+
+.cartwin-back .cartwin-icon {
+	margin-right: 2px;
+}
+
+.cartwin-page-head {
+	display: flex;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.cartwin-page-title {
+	margin: 0;
+	color: var(--cb-text);
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+/* Notices, in the look of the page. */
+
+.cartwin-alert {
+	display: flex;
+	margin: 16px 24px 0;
+	padding: 12px 16px;
+	border: 1px solid;
+	border-radius: 10px;
+	font-size: 13px;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.cartwin-alert p {
+	flex: 1 1 auto;
+}
+
+.cartwin-alert svg {
+	flex: none;
+	margin-top: 1px;
+}
+
+.cartwin-alert p {
+	margin: 0;
+}
+
+.cartwin-content .cartwin-alert {
+	margin: 0 0 20px;
+}
+
+.cartwin-card .cartwin-alert {
+	margin: 14px 0 4px;
+}
+
+.cartwin-alert-success {
+	background: var(--cb-green-bg);
+	border-color: #a7f3d0;
+	color: #065f46;
+}
+
+.cartwin-alert-error {
+	background: var(--cb-red-bg);
+	border-color: #fecaca;
+	color: #991b1b;
+}
+
+.cartwin-alert-warning {
+	background: var(--cb-yellow-bg);
+	border-color: #fde68a;
+	color: #92400e;
+}
+
+.cartwin-alert-info {
+	background: var(--cb-blue-bg);
+	border-color: #bfdbfe;
+	color: #1e40af;
+}
+
+/* ------------------------------------------------------------------ *
+ * Buttons, fields
+ * ------------------------------------------------------------------ */
+
+.cartwin-app .button,
+.cartwin-app .button-primary,
+.cartwin-app .button-secondary,
+.cartwin-app .button-hero {
+	height: 36px;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid #d1d5db;
+	border-radius: var(--cb-radius-sm);
+	background: #fff;
+	color: var(--cb-text-2);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+	text-shadow: none;
+	transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+/* WordPress draws the little arrow of a select itself, on the right: leave room for it. The
+   selector outranks WordPress' own ".wp-core-ui .tablenav select", which sets 24px — the arrow
+   sits 10px from the edge and is 16px wide, so 24px lets long text run under it. */
+
+.cartwin-screen .cartwin-app select {
+	height: 36px;
+	min-height: 36px;
+	padding: 4px 32px 4px 10px;
+	background-position: right 10px center;
+	vertical-align: middle;
+}
+
+.cartwin-screen .cartwin-app select[multiple] {
+	height: auto;
+	min-height: 0;
+	padding: 4px 10px;
+	background-image: none;
+	background-position: left top;
+}
+
+.cartwin-app .button:hover,
+.cartwin-app .button:focus,
+.cartwin-app .button-secondary:hover,
+.cartwin-app .button-secondary:focus {
+	border-color: var(--cb-accent);
+	background: #fff;
+	color: var(--cb-accent);
+	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+	outline: none;
+}
+
+.cartwin-app .button-primary {
+	border-color: var(--cb-accent);
+	background: var(--cb-accent);
+	color: #fff;
+	box-shadow: 0 1px 2px rgba(240, 100, 52, 0.3);
+}
+
+.cartwin-app .button-primary:hover,
+.cartwin-app .button-primary:focus {
+	border-color: var(--cb-accent-dark);
+	background: var(--cb-accent-dark);
+	color: #fff;
+	box-shadow: 0 1px 2px rgba(240, 100, 52, 0.3);
+}
+
+.cartwin-app .button-primary:disabled {
+	border-color: #fbd0c0;
+	background: #fbd0c0;
+	color: #fff;
+}
+
+.cartwin-app .button-hero {
+	height: 42px;
+	min-height: 42px;
+	padding: 0 20px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.cartwin-app .button-link,
+.cartwin-app .button-link-delete {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--cb-accent) !important;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.cartwin-app .button-link:hover,
+.cartwin-app .button-link:focus {
+	background: none;
+	color: var(--cb-accent-dark) !important;
+}
+
+.cartwin-app .cartwin-delete {
+	border-color: #fecaca;
+	color: var(--cb-red) !important;
+}
+
+.cartwin-app .cartwin-delete:hover {
+	border-color: var(--cb-red);
+	background: var(--cb-red-bg);
+	color: var(--cb-red) !important;
+}
+
+.cartwin-app .button .cartwin-icon {
+	margin-right: 4px;
+	vertical-align: -3px;
+}
+
+.cartwin-app input[type="text"],
+.cartwin-app input[type="search"],
+.cartwin-app input[type="number"],
+.cartwin-app input[type="email"],
+.cartwin-app input[type="url"],
+.cartwin-app input[type="password"],
+.cartwin-app input[type="tel"],
+.cartwin-app input[type="date"],
+.cartwin-app select,
+.cartwin-app textarea {
+	height: 36px;
+	min-height: 36px;
+	padding: 4px 10px;
+	border: 1px solid #d1d5db;
+	border-radius: var(--cb-radius-sm);
+	background-color: #fff;
+	color: var(--cb-text);
+	font-size: 13px;
+	line-height: 1.5;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+
+.cartwin-app input[type="number"] {
+	padding-right: 4px;
+}
+
+.cartwin-app textarea {
+	height: auto;
+	min-height: 0;
+}
+
+.cartwin-app input:focus,
+.cartwin-app select:focus,
+.cartwin-app textarea:focus {
+	border-color: var(--cb-accent);
+	box-shadow: 0 0 0 3px rgba(240, 100, 52, 0.15);
+	outline: none;
+}
+
+.cartwin-app input[type="checkbox"],
+.cartwin-app input[type="radio"] {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--cb-accent);
+}
+
+.cartwin-app .small-text {
+	width: 72px;
+}
+
+.cartwin-app .regular-text {
+	width: 280px;
+	max-width: 100%;
+}
+
+.cartwin-app .large-text {
+	width: 100%;
+}
+
+.cartwin-app textarea.code,
+.cartwin-app code {
+	font-family: Consolas, Monaco, "Courier New", monospace;
+	font-size: 12px;
+}
+
+.cartwin-app code {
+	padding: 1px 6px;
+	background: var(--cb-head);
+	border-radius: 4px;
+	color: var(--cb-text-2);
+}
+
+.cartwin-app .description {
+	margin-top: 6px;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+.cartwin-app .hidden {
+	display: none;
+}
+
+.cartwin-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-toolbar label {
+	margin-right: 2px;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+.cartwin-inline {
+	display: flex;
+	margin: 8px 0 0;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-inline-label {
+	color: var(--cb-text-3);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+/* Groups of checkboxes and single ones with their own label. */
+
+.cartwin-checks {
+	display: flex;
+	margin: 0;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+}
+
+.cartwin-checks label {
+	display: inline-flex;
+	color: var(--cb-text-2);
+	font-size: 13px;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-app td.cartwin-checks {
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.cartwin-check {
+	margin-right: 12px;
+	color: var(--cb-text-2);
+	font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Dashboard: figures and chart
+ * ------------------------------------------------------------------ */
+
+.cartwin-kpis {
+	display: grid;
+	margin-bottom: 20px;
+	border: 1px solid var(--cb-line);
+	border-radius: 10px;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	overflow: hidden;
+}
+
+.cartwin-kpi {
+	padding: 14px 16px;
+	border-left: 1px solid var(--cb-line);
+	min-width: 0;
+}
+
+.cartwin-kpi:first-child {
+	border-left: 0;
+}
+
+.cartwin-kpi-label {
+	display: block;
+	margin-bottom: 8px;
+	color: var(--cb-text-2);
+	font-size: 13px;
+}
+
+.cartwin-kpi-value {
+	display: block;
+	color: var(--cb-text);
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.15;
+	white-space: nowrap;
+}
+
+.cartwin-kpi-note {
+	display: block;
+	margin-top: 6px;
+	color: var(--cb-text-3);
+	font-size: 12px;
+}
+
+.cartwin-chart-title {
+	margin: 22px 0 8px;
+	color: var(--cb-text-2);
+	font-size: 13px;
+}
+
+.cartwin-chart {
+	display: flex;
+	height: 210px;
+	padding: 8px 8px 0;
+	border-bottom: 1px solid var(--cb-line);
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.cartwin-bar-col {
+	display: flex;
+	height: 100%;
+	min-width: 0;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.cartwin-bars {
+	display: flex;
+	height: 166px;
+	flex-direction: column-reverse;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 3px;
+}
+
+.cartwin-bar {
+	width: 16px;
+	min-height: 0;
+	background: var(--cb-head);
+	border-radius: 3px 3px 0 0;
+}
+
+.cartwin-bar-abandoned {
+	background: var(--cb-accent);
+}
+
+.cartwin-bar-recovered {
+	background: var(--cb-amber);
+}
+
+.cartwin-bar-label {
+	max-width: 100%;
+	margin-top: 6px;
+	color: var(--cb-text-3);
+	font-size: 11px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.cartwin-legend {
+	display: flex;
+	margin: 12px 0 0;
+	color: var(--cb-text-2);
+	font-size: 13px;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 2px;
+	border-radius: 3px;
+}
+
+.cartwin-swatch + .cartwin-swatch,
+.cartwin-legend .cartwin-swatch:nth-of-type(2) {
+	margin-left: 12px;
+}
+
+.cartwin-swatch.cartwin-bar-abandoned {
+	background: var(--cb-accent);
+}
+
+.cartwin-swatch.cartwin-bar-recovered {
+	background: var(--cb-amber);
+}
+
+/* ------------------------------------------------------------------ *
+ * Tables of the page, and of WordPress' list tables
+ * ------------------------------------------------------------------ */
+
+.cartwin-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.cartwin-table {
+	width: 100%;
+	border-collapse: collapse;
+	border-spacing: 0;
+	font-size: 13px;
+}
+
+.cartwin-table th,
+.cartwin-table td {
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--cb-line);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.cartwin-table thead th {
+	padding-top: 10px;
+	padding-bottom: 10px;
+	background: var(--cb-head);
+	color: var(--cb-text-2);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.cartwin-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.cartwin-table tbody tr:hover td {
+	background: #fafbfc;
+}
+
+.cartwin-table td {
+	color: var(--cb-text-2);
+}
+
+.cartwin-table-facts {
+	max-width: 520px;
+}
+
+.cartwin-table-facts th {
+	width: 60%;
+	color: var(--cb-text-2);
+	font-weight: 400;
+	border-bottom: 1px solid var(--cb-line-soft);
+}
+
+.cartwin-table-facts td {
+	border-bottom: 1px solid var(--cb-line-soft);
+}
+
+.cartwin-table-facts tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+.cartwin-table-total td {
+	background: #fafbfc;
+	color: var(--cb-text);
+	font-weight: 600;
+}
+
+.cartwin-num {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.cartwin-muted {
+	color: var(--cb-text-3);
+	font-size: 12px;
+}
+
+.cartwin-failed {
+	color: var(--cb-red);
+}
+
+.cartwin-more {
+	display: inline-block;
+	padding: 0 7px;
+	background: var(--cb-head);
+	border-radius: 999px;
+	color: var(--cb-text-3);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.cartwin-view-all {
+	display: inline-flex;
+	color: var(--cb-text-2) !important;
+	font-size: 13px;
+	font-weight: 500;
+	align-items: center;
+}
+
+/* WordPress' list tables inside a card. */
+
+.cartwin-card .tablenav.top,
+.cartwin-card .tablenav.bottom {
+	display: flex;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	line-height: inherit;
+}
+
+.cartwin-card .tablenav.top {
+	padding: 4px 24px 12px;
+}
+
+.cartwin-card .tablenav.top:has( > br.clear:only-child ) {
+	/* Nothing to choose or page through above the list: no empty strip. */
+	display: none;
+}
+
+/* The top of the list keeps the filters; paging lives below the table (and is hidden up here,
+   where an empty leftovers strip would otherwise show). */
+
+.cartwin-card .tablenav.top .tablenav-pages {
+	display: none;
+}
+
+.cartwin-card .tablenav .bulkactions:empty {
+	display: none;
+}
+
+.cartwin-card .tablenav.top:has( > .bulkactions:empty ):has( > br.clear ) {
+	display: none;
+}
+
+.cartwin-card .tablenav.bottom {
+	padding: 14px 24px 18px;
+}
+
+.cartwin-card .tablenav br.clear {
+	display: none;
+}
+
+.cartwin-card .tablenav-pages {
+	margin: 0 0 0 auto;
+	float: none;
+	color: var(--cb-text-3);
+	font-size: 13px;
+	line-height: 30px;
+}
+
+.cartwin-card .tablenav-pages .current-page {
+	min-height: 30px;
+	padding: 0 6px;
+	border: 1px solid #d1d5db;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--cb-text);
+	font-size: 13px;
+	text-align: center;
+}
+
+.cartwin-card .displaying-num {
+	margin-right: 12px;
+	color: var(--cb-text-3);
+	font-size: 13px;
+	font-style: normal;
+	line-height: 32px;
+}
+
+.cartwin-card .tablenav .actions {
+	float: none;
+	padding: 0;
+	overflow: visible;
+}
+
+.cartwin-card .tablenav .cartwin-filters {
+	margin: 0;
+}
+
+.cartwin-card .wp-list-table {
+	width: 100%;
+	border: 0;
+	border-top: 1px solid var(--cb-line);
+	border-radius: 0;
+	box-shadow: none;
+	font-size: 13px;
+}
+
+.cartwin-card .wp-list-table thead th {
+	padding: 11px 12px;
+	border-bottom: 1px solid var(--cb-line);
+	background: var(--cb-head);
+	color: var(--cb-text-2);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.cartwin-card .wp-list-table td,
+.cartwin-card .wp-list-table tbody th.column-primary {
+	padding: 13px 12px;
+	border-bottom: 1px solid var(--cb-line-soft);
+	background: transparent;
+	color: var(--cb-text-2);
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: left;
+	vertical-align: middle;
+}
+
+/* WordPress puts the title of a row in a header cell of its own: room for it, and for the actions under it. */
+
+.cartwin-card .wp-list-table th.column-primary {
+	width: 22%;
+	white-space: normal;
+}
+
+.cartwin-card .wp-list-table tbody tr:last-child td,
+.cartwin-card .wp-list-table tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+.cartwin-card .wp-list-table thead th:last-child,
+.cartwin-card .wp-list-table tbody td:last-child,
+.cartwin-card .wp-list-table tbody th:last-child {
+	padding-right: 24px;
+}
+
+.cartwin-card .wp-list-table.striped > tbody tr:nth-child(odd) td,
+.cartwin-card .wp-list-table.striped > tbody tr:nth-child(odd) th,
+.cartwin-card .wp-list-table tbody tr.alt td {
+	background: transparent;
+}
+
+.cartwin-card .wp-list-table tbody tr:hover td,
+.cartwin-card .wp-list-table tbody tr:hover th.column-primary {
+	background: #fafbfc;
+}
+
+.cartwin-card .wp-list-table .row-title,
+.cartwin-card .wp-list-table td strong {
+	color: var(--cb-text);
+	font-size: 13px;
+}
+
+.cartwin-card .wp-list-table .no-items td {
+	padding: 28px 24px;
+	color: var(--cb-text-3);
+}
+
+.cartwin-card .wp-list-table .row-actions {
+	padding: 0;
+	color: var(--cb-text-3);
+	font-size: 12px;
+}
+
+.cartwin-card .wp-list-table .row-actions a {
+	color: var(--cb-accent) !important;
+}
+
+.cartwin-card .wp-list-table .row-actions a:hover {
+	color: var(--cb-accent-dark) !important;
+}
+
+.cartwin-card .wp-list-table .row-actions .trash a,
+.cartwin-card .wp-list-table .row-actions .delete a {
+	color: var(--cb-red) !important;
+}
+
+.cartwin-card .wp-list-table tr:hover .row-actions,
+.cartwin-card .wp-list-table .row-actions.visible {
+	/* WordPress hides them until the row is hovered; on a touch screen they would never show. */
+	visibility: visible;
+}
+
+.cartwin-card .wp-list-table .row-actions span {
+	display: inline-block;
+}
+
+.cartwin-card .wp-list-table .column-active {
+	width: 110px;
+}
+
+.cartwin-card .wp-list-table tfoot {
+	display: none;
+}
+
+.cartwin-card .wp-list-table .cartwin-toggle {
+	display: inline-block;
+}
+
+/* ------------------------------------------------------------------ *
+ * Column plan of the list tables. One row per cart or template: the
+ * long text truncates with an ellipsis, the short columns hold their
+ * width, and every table keeps the same header and cell rhythm.
+ * ------------------------------------------------------------------ */
+
+.cartwin-card .wp-list-table .button.button-small {
+	padding: 0 8px;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+@media ( min-width: 783px ) {
+
+	/* Fixed layout: every column below keeps its planned width on every screen. */
+	.cartwin-card .wp-list-table {
+		table-layout: fixed;
+	}
+
+	.cartwin-card .wp-list-table td.column-email,
+	.cartwin-card .wp-list-table td.column-phone,
+	.cartwin-card .wp-list-table td.column-items,
+	.cartwin-card .wp-list-table td.column-subject,
+	.cartwin-card .wp-list-table td.column-message,
+	.cartwin-card .wp-list-table td.column-product {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Carts: the product names and the capture date get the room they need; the contact
+	 * columns hold one line each with an ellipsis. */
+	.cartwin-card table.cartwin-carts th.column-customer,
+	.cartwin-card table.cartwin-carts td.column-customer {
+		width: 10%;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-email,
+	.cartwin-card table.cartwin-carts td.column-email {
+		width: 14%;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-phone,
+	.cartwin-card table.cartwin-carts td.column-phone {
+		width: 10%;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-items,
+	.cartwin-card table.cartwin-carts td.column-items {
+		width: 26%;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-total,
+	.cartwin-card table.cartwin-carts td.column-total {
+		width: 72px;
+		text-align: right;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-status,
+	.cartwin-card table.cartwin-carts td.column-status {
+		width: 96px;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-followups,
+	.cartwin-card table.cartwin-carts td.column-followups {
+		width: 84px;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-captured,
+	.cartwin-card table.cartwin-carts td.column-captured {
+		width: 152px;
+		white-space: nowrap;
+	}
+
+	.cartwin-card table.cartwin-carts th.column-actions,
+	.cartwin-card table.cartwin-carts td.column-actions {
+		width: 184px;
+	}
+
+	.cartwin-card table.cartwin-carts td.column-actions {
+		white-space: nowrap;
+	}
+
+	/* Templates: every column holds its tight width, the subject takes the room left. */
+	.cartwin-card table.cartwin-templates th.column-name,
+	.cartwin-card table.cartwin-templates td.column-name {
+		width: 130px;
+	}
+
+	.cartwin-card table.cartwin-templates th.column-timing,
+	.cartwin-card table.cartwin-templates td.column-timing {
+		width: 96px;
+	}
+
+	.cartwin-card table.cartwin-templates th.column-sent,
+	.cartwin-card table.cartwin-templates td.column-sent,
+	.cartwin-card table.cartwin-templates th.column-opened,
+	.cartwin-card table.cartwin-templates td.column-opened,
+	.cartwin-card table.cartwin-templates th.column-clicked,
+	.cartwin-card table.cartwin-templates td.column-clicked {
+		width: 64px;
+		text-align: center;
+	}
+
+	.cartwin-card table.cartwin-templates th.column-unsubscribed,
+	.cartwin-card table.cartwin-templates td.column-unsubscribed {
+		width: 102px;
+		text-align: center;
+	}
+
+	.cartwin-card table.cartwin-templates th.column-active,
+	.cartwin-card table.cartwin-templates td.column-active {
+		width: 66px;
+		text-align: center;
+	}
+
+	.cartwin-card table.cartwin-templates th.column-actions,
+	.cartwin-card table.cartwin-templates td.column-actions {
+		width: 312px;
+	}
+
+	/* The five actions of a template stay on one line. */
+	.cartwin-card table.cartwin-templates td.column-actions {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 6px;
+		align-items: center;
+	}
+
+	/* Messages: the message text itself takes the flexible room. */
+	.cartwin-card table.cartwin-messages th.column-customer,
+	.cartwin-card table.cartwin-messages td.column-customer {
+		width: 15%;
+	}
+
+	.cartwin-card table.cartwin-messages th.column-channel,
+	.cartwin-card table.cartwin-messages td.column-channel {
+		width: 10%;
+	}
+
+	.cartwin-card table.cartwin-messages th.column-message,
+	.cartwin-card table.cartwin-messages td.column-message {
+		width: 24%;
+	}
+
+	.cartwin-card table.cartwin-messages th.column-status,
+	.cartwin-card table.cartwin-messages td.column-status {
+		width: 10%;
+	}
+
+	.cartwin-card table.cartwin-messages th.column-when,
+	.cartwin-card table.cartwin-messages td.column-when {
+		width: 14%;
+	}
+
+	.cartwin-card table.cartwin-messages th.column-tracking,
+	.cartwin-card table.cartwin-messages td.column-tracking {
+		width: 12%;
+	}
+
+	/* Rules: the rule name and its summary take the flexible room. */
+	.cartwin-card table.cartwin-rules th.column-name,
+	.cartwin-card table.cartwin-rules td.column-name {
+		width: 22%;
+	}
+
+	.cartwin-card table.cartwin-rules th.column-priority,
+	.cartwin-card table.cartwin-rules td.column-priority {
+		width: 9%;
+	}
+
+	.cartwin-card table.cartwin-rules th.column-status,
+	.cartwin-card table.cartwin-rules td.column-status {
+		width: 12%;
+	}
+
+	/* Products of the insights report: the product name gets the flexible room. */
+	.cartwin-card table.cartwin-products th.column-product,
+	.cartwin-card table.cartwin-products td.column-product {
+		width: 30%;
+	}
+
+	.cartwin-card table.cartwin-products th.column-abandoned,
+	.cartwin-card table.cartwin-products td.column-abandoned,
+	.cartwin-card table.cartwin-products th.column-recovered,
+	.cartwin-card table.cartwin-products td.column-recovered,
+	.cartwin-card table.cartwin-products th.column-lost,
+	.cartwin-card table.cartwin-products td.column-lost {
+		width: 11%;
+		text-align: center;
+	}
+
+	.cartwin-card table.cartwin-products th.column-rate,
+	.cartwin-card table.cartwin-products td.column-rate {
+		width: 13%;
+		text-align: center;
+	}
+
+	.cartwin-card table.cartwin-products th.column-revenue,
+	.cartwin-card table.cartwin-products td.column-revenue {
+		width: 14%;
+		text-align: right;
+	}
+}
+
+.cartwin-card .tablenav .bulkactions {
+	margin-right: 12px;
+}
+
+.cartwin-card .tablenav .bulkactions .button {
+	margin-right: 0;
+	vertical-align: middle;
+}
+
+.cartwin-filters {
+	display: flex;
+	margin: 0;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-filters select,
+.cartwin-filters input[type="search"],
+.cartwin-filters .button {
+	margin: 0;
+	vertical-align: middle;
+}
+
+.cartwin-filters input[type="search"] {
+	min-width: 170px;
+}
+
+.cartwin-custom-range {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.cartwin-custom-range label {
+	margin-right: 2px;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Labels and switches
+ * ------------------------------------------------------------------ */
+
+.cartwin-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--cb-head);
+	color: var(--cb-text-2);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.cartwin-badge.cartwin-recovered,
+.cartwin-badge.cartwin-sent,
+.cartwin-badge.cartwin-completed {
+	background: var(--cb-green-bg);
+	color: var(--cb-green);
+}
+
+.cartwin-badge.cartwin-abandoned {
+	background: var(--cb-yellow-bg);
+	color: var(--cb-yellow);
+}
+
+.cartwin-badge.cartwin-normal,
+.cartwin-badge.cartwin-pending {
+	background: var(--cb-blue-bg);
+	color: var(--cb-blue);
+}
+
+.cartwin-badge.cartwin-failed {
+	background: var(--cb-red-bg);
+	color: var(--cb-red);
+}
+
+.cartwin-badge.cartwin-lost {
+	background: var(--cb-red-bg);
+	color: #991b1b;
+}
+
+.cartwin-badge.cartwin-skipped,
+.cartwin-badge.cartwin-cancelled {
+	background: var(--cb-head);
+	color: var(--cb-text-3);
+}
+
+/* The switch in a list row. */
+
+.cartwin-toggle {
+	position: relative;
+	display: inline-block;
+	width: 38px;
+	height: 22px;
+	border-radius: 11px;
+	background: #d1d5db;
+	text-indent: -9999px;
+	vertical-align: middle;
+	transition: background 0.2s;
+}
+
+.cartwin-toggle::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	background: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgba(17, 24, 39, 0.3);
+	transition: transform 0.2s;
+}
+
+.cartwin-toggle.cartwin-on {
+	background: var(--cb-accent);
+}
+
+.cartwin-toggle.cartwin-on::after {
+	transform: translateX(16px);
+}
+
+/* The switch of a setting. */
+
+.cartwin-switch {
+	position: relative;
+	display: inline-flex;
+	color: var(--cb-text-2);
+	font-size: 13px;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+}
+
+.cartwin-switch input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 40px;
+	height: 22px;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.cartwin-switch-track {
+	position: relative;
+	display: inline-block;
+	width: 40px;
+	height: 22px;
+	background: #d1d5db;
+	border-radius: 11px;
+	flex: none;
+	transition: background 0.2s;
+}
+
+.cartwin-switch-track::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	background: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgba(17, 24, 39, 0.3);
+	transition: transform 0.2s;
+}
+
+.cartwin-switch input:checked + .cartwin-switch-track {
+	background: var(--cb-accent);
+}
+
+.cartwin-switch input:checked + .cartwin-switch-track::after {
+	transform: translateX(18px);
+}
+
+.cartwin-switch input:focus-visible + .cartwin-switch-track {
+	box-shadow: 0 0 0 3px rgba(240, 100, 52, 0.35);
+}
+
+/* The channel choice inside a card. */
+
+.cartwin-segments {
+	display: inline-flex;
+	margin: 0 24px 14px;
+	padding: 3px;
+	background: var(--cb-head);
+	border-radius: var(--cb-radius-sm);
+	gap: 2px;
+}
+
+.cartwin-segment {
+	padding: 5px 16px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	color: var(--cb-text-3) !important;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.cartwin-segment:hover {
+	color: var(--cb-text) !important;
+}
+
+.cartwin-segment.is-active {
+	border-color: var(--cb-accent);
+	background: #fff;
+	color: var(--cb-accent) !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * Key figures in a list ("Right now", a customer)
+ * ------------------------------------------------------------------ */
+
+.cartwin-facts {
+	margin: 0;
+}
+
+.cartwin-fact {
+	display: flex;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--cb-line-soft);
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.cartwin-fact:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.cartwin-fact dt {
+	color: var(--cb-text-2);
+	font-size: 13px;
+}
+
+.cartwin-fact dd {
+	margin: 0;
+	color: var(--cb-text);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: right;
+}
+
+.cartwin-fact-block {
+	display: block;
+}
+
+/* Compact stat chips of the tools cards: value on top, label under it. */
+.cartwin-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 2px 0 12px;
+}
+
+.cartwin-stat {
+	flex: 1 1 96px;
+	padding: 8px 14px;
+	background: var(--cb-head);
+	border-radius: 8px;
+	white-space: nowrap;
+	box-sizing: border-box;
+}
+
+.cartwin-stat b {
+	display: block;
+	color: var(--cb-text);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.cartwin-stat span {
+	color: var(--cb-text-2);
+	font-size: 12px;
+}
+
+.cartwin-fact-block dd {
+	margin-top: 4px;
+	text-align: left;
+	font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ *
+ * Settings: sections on the left, one section on the right
+ * ------------------------------------------------------------------ */
+
+.cartwin-settings {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+
+.cartwin-settings-nav {
+	padding: 10px;
+	background: var(--cb-card);
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius);
+	box-shadow: var(--cb-shadow);
+}
+
+.cartwin-settings-link {
+	display: flex;
+	padding: 9px 12px;
+	border-radius: var(--cb-radius-sm);
+	color: var(--cb-text-2) !important;
+	font-size: 14px;
+	font-weight: 500;
+	align-items: center;
+	gap: 10px;
+}
+
+.cartwin-settings-link:hover,
+.cartwin-settings-link:focus {
+	background: #f9fafb;
+	color: var(--cb-text) !important;
+}
+
+.cartwin-settings-link .dashicons {
+	width: 18px;
+	height: 18px;
+	color: var(--cb-text-3);
+	font-size: 18px;
+	flex: none;
+}
+
+.cartwin-settings-link.is-active {
+	background: var(--cb-accent-soft);
+	color: var(--cb-text) !important;
+}
+
+.cartwin-settings-link.is-active .dashicons {
+	color: var(--cb-accent);
+}
+
+.cartwin-settings-form {
+	min-width: 0;
+}
+
+.cartwin-settings-form .cartwin-card {
+	margin-bottom: 0;
+}
+
+.cartwin-rows {
+	padding-top: 6px;
+	padding-bottom: 10px;
+}
+
+.cartwin-row {
+	display: flex;
+	padding: 16px 0;
+	border-bottom: 1px solid var(--cb-line-soft);
+	justify-content: space-between;
+	gap: 32px;
+}
+
+.cartwin-rows > .cartwin-row:last-child,
+.cartwin-rows > .cartwin-row-plain:last-child {
+	border-bottom: 0;
+}
+
+.cartwin-row-label {
+	max-width: 60%;
+}
+
+.cartwin-row-label strong {
+	color: var(--cb-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.cartwin-row-note {
+	margin: 3px 0 0;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+.cartwin-row-input {
+	display: flex;
+	min-width: 0;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	max-width: 100%;
+}
+
+.cartwin-row-input .cartwin-checks,
+.cartwin-row-input .wp-editor-wrap,
+.cartwin-row-input textarea.large-text {
+	max-width: 420px;
+	width: 100%;
+}
+
+.cartwin-row-plain {
+	display: flex;
+	padding: 0 0 16px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.cartwin-row-plain + .cartwin-row-plain {
+	padding-top: 0;
+	margin-top: -8px;
+}
+
+.cartwin-row-plain:last-child {
+	padding-bottom: 0;
+}
+
+.cartwin-row-plain .description {
+	margin: 0;
+}
+
+.cartwin-heading {
+	padding: 18px 0 4px;
+}
+
+.cartwin-heading h3 {
+	margin: 0;
+	color: var(--cb-text);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.cartwin-heading p {
+	margin: 4px 0 0;
+	color: var(--cb-text-3);
+	font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Editors (a template, a rule)
+ * ------------------------------------------------------------------ */
+
+.cartwin-app table.cartwin-form {
+	width: 100%;
+	margin: 4px 0 0;
+	border-collapse: collapse;
+}
+
+.cartwin-form th {
+	width: 30%;
+	padding: 14px 24px 14px 0;
+	color: var(--cb-text);
+	font-size: 14px;
+	font-weight: 600;
+	text-align: left;
+	vertical-align: top;
+}
+
+.cartwin-form td {
+	padding: 14px 0;
+	vertical-align: top;
+}
+
+.cartwin-form tr + tr th,
+.cartwin-form tr + tr td {
+	border-top: 1px solid var(--cb-line-soft);
+}
+
+.cartwin-form th label,
+.cartwin-form td > label:first-child {
+	color: var(--cb-text);
+	font-weight: 600;
+}
+
+.cartwin-form .cartwin-switch {
+	font-weight: 400;
+}
+
+.cartwin-coupon-override {
+	margin-top: 10px;
+}
+
+.cartwin-coupon-override td {
+	padding: 4px 0;
+	white-space: nowrap;
+}
+
+.cartwin-tags h3 {
+	margin: 14px 0 4px;
+	color: var(--cb-text-3);
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+.cartwin-tags h3:first-of-type {
+	margin-top: 10px;
+}
+
+.cartwin-tags ul {
+	margin: 0;
+}
+
+.cartwin-tags li {
+	margin: 0 0 8px;
+	font-size: 12px;
+	list-style: none;
+}
+
+.cartwin-tags .cartwin-tag code {
+	color: var(--cb-accent);
+	background: var(--cb-accent-soft);
+}
+
+.cartwin-preview {
+	width: 100%;
+	height: 520px;
+	margin-top: 10px;
+	background: #fff;
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius-sm);
+}
+
+/* Rule editor: conditions */
+
+.cartwin-conditions {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.cartwin-condition {
+	position: relative;
+	display: flex;
+	padding: 10px 12px;
+	background: #f9fafb;
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius-sm);
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-condition .cartwin-cond-op,
+.cartwin-condition .cartwin-cond-input {
+	position: relative;
+	display: none;
+}
+
+.cartwin-condition .cartwin-cond-op.cartwin-show,
+.cartwin-condition .cartwin-cond-input.cartwin-show {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.cartwin-condition .button-link {
+	margin-left: auto;
+}
+
+.cartwin-picked {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.cartwin-chip {
+	display: inline-flex;
+	padding: 1px 4px 1px 8px;
+	background: #fff;
+	border: 1px solid var(--cb-line);
+	border-radius: 999px;
+	font-size: 12px;
+	align-items: center;
+	gap: 4px;
+}
+
+.cartwin-chip-remove {
+	display: inline-block;
+	width: 18px;
+	color: var(--cb-text-3) !important;
+	font-size: 15px;
+	line-height: 16px;
+	text-align: center;
+}
+
+.cartwin-chip-remove:hover {
+	color: var(--cb-red) !important;
+}
+
+.cartwin-search-menu {
+	position: absolute;
+	z-index: 10;
+	top: 100%;
+	left: 0;
+	min-width: 280px;
+	max-height: 220px;
+	background: #fff;
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius-sm);
+	box-shadow: 0 10px 15px -3px rgba(17, 24, 39, 0.1), 0 4px 6px -4px rgba(17, 24, 39, 0.1);
+	overflow: auto;
+}
+
+.cartwin-search-menu a {
+	display: block;
+	padding: 8px 12px;
+	color: var(--cb-text) !important;
+	font-size: 13px;
+}
+
+.cartwin-search-menu a:hover {
+	background: var(--cb-head);
+}
+
+.cartwin-action-panel {
+	display: none;
+	margin: 12px 0 0;
+	padding: 14px 16px;
+	background: #f9fafb;
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius-sm);
+}
+
+.cartwin-action-panel.cartwin-show {
+	display: block;
+}
+
+.cartwin-action-panel .cartwin-form {
+	margin-top: -6px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Tools: imports, the activity log
+ * ------------------------------------------------------------------ */
+
+.cartwin-import-form {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cartwin-import-form input[type="file"] {
+	min-height: 0;
+	padding: 4px;
+	font-size: 12px;
+}
+
+.cartwin-log-filter {
+	align-items: flex-end;
+}
+
+.cartwin-log-filter label {
+	display: flex;
+	color: var(--cb-text-3);
+	font-size: 12px;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.cartwin-log-filter input[type="search"] {
+	min-width: 200px;
+}
+
+.cartwin-log-filter .button {
+	margin: 0 0 1px;
+}
+
+.cartwin-log-view {
+	max-height: 440px;
+	margin-top: 12px;
+	padding: 10px 14px;
+	background: #f9fafb;
+	border: 1px solid var(--cb-line);
+	border-radius: var(--cb-radius-sm);
+	font-family: Consolas, Monaco, "Courier New", monospace;
+	font-size: 12px;
+	line-height: 1.8;
+	overflow: auto;
+}
+
+.cartwin-log-line {
+	word-break: break-word;
+}
+
+.cartwin-log-time {
+	display: inline-block;
+	min-width: 70px;
+	color: var(--cb-text-3);
+}
+
+.cartwin-log-level {
+	display: inline-block;
+	min-width: 52px;
+	font-weight: 600;
+}
+
+.cartwin-log-src {
+	display: inline-block;
+	margin-right: 6px;
+	color: var(--cb-text-2);
+}
+
+.cartwin-log-error .cartwin-log-level,
+.cartwin-log-error .cartwin-log-src {
+	color: var(--cb-red);
+}
+
+.cartwin-log-warning .cartwin-log-level,
+.cartwin-log-warning .cartwin-log-src {
+	color: var(--cb-yellow);
+}
+
+.cartwin-log-info .cartwin-log-level {
+	color: var(--cb-green);
+}
+
+.cartwin-log-ctx {
+	display: inline-block;
+	margin: 1px 4px 1px 0;
+	padding: 0 7px;
+	background: var(--cb-head);
+	border-radius: 4px;
+	color: var(--cb-text-2);
+	font-size: 11px;
+}
+
+.cartwin-log-ctx b {
+	color: var(--cb-text-3);
+	font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ *
+ * Narrower screens
+ * ------------------------------------------------------------------ */
+
+@media ( max-width: 1500px ) {
+	.cartwin-kpis {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.cartwin-kpi:nth-child( 4 ) {
+		border-left: 0;
+	}
+
+	.cartwin-kpi:nth-child( n + 4 ) {
+		border-top: 1px solid var(--cb-line);
+	}
+}
+
+@media ( max-width: 1200px ) {
+	.cartwin-grid-main,
+	.cartwin-grid-side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.cartwin-settings {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.cartwin-settings-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+	}
+
+	.cartwin-settings-link {
+		padding: 7px 12px;
+	}
+}
+
+@media ( max-width: 1100px ) {
+	.cartwin-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.cartwin-kpis {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.cartwin-kpi:nth-child( 4 ) {
+		border-left: 1px solid var(--cb-line);
+	}
+
+	.cartwin-kpi:nth-child( 2n + 1 ) {
+		border-left: 0;
+	}
+
+	.cartwin-kpi:nth-child( n + 3 ) {
+		border-top: 1px solid var(--cb-line);
+	}
+}
+
+@media ( max-width: 782px ) {
+	.cartwin-topbar {
+		height: 52px;
+		padding: 0 12px;
+	}
+
+	.cartwin-tab {
+		height: 52px;
+		padding: 0 10px;
+		font-size: 14px;
+		border-bottom-width: 2px;
+	}
+
+	.cartwin-logo {
+		margin-right: 10px;
+	}
+
+	.cartwin-bar-end {
+		display: none;
+	}
+
+	.cartwin-content {
+		padding: 14px;
+	}
+
+	.cartwin-card-head,
+	.cartwin-card .tablenav.top,
+	.cartwin-card .tablenav.bottom {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+
+	.cartwin-card-body,
+	.cartwin-card-foot {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+
+	.cartwin-card-intro,
+	.cartwin-segments {
+		margin-left: 14px;
+		margin-right: 14px;
+	}
+
+	.cartwin-card .wp-list-table thead th.column-cb,
+	.cartwin-card .wp-list-table tbody td.column-cb,
+	.cartwin-card .wp-list-table thead th.check-column {
+		padding-left: 14px;
+	}
+
+	.cartwin-card .wp-list-table thead th:last-child,
+	.cartwin-card .wp-list-table tbody td:last-child,
+	.cartwin-card .wp-list-table tbody th:last-child {
+		padding-right: 14px;
+	}
+
+	.cartwin-row {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.cartwin-row-label {
+		max-width: none;
+	}
+
+	.cartwin-row-input {
+		justify-content: flex-start;
+	}
+
+	.cartwin-form th,
+	.cartwin-form td {
+		display: block;
+		width: 100%;
+		padding: 8px 0;
+		border: 0;
+	}
+
+	.cartwin-form th {
+		padding-top: 14px;
+	}
+
+	.cartwin-alert {
+		margin: 12px 14px 0;
+	}
+
+	.cartwin-kpis {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.cartwin-kpi {
+		border-left: 0;
+	}
+
+	.cartwin-kpi:nth-child( n + 2 ) {
+		border-top: 1px solid var(--cb-line);
+	}
+}
+
+/* The Help tab: quick start, questions and troubleshooting. */
+.cartwin-help .cartwin-help-steps {
+	margin: 0 0 12px;
+	padding-left: 20px;
+}
+
+.cartwin-help .cartwin-help-steps li {
+	margin: 6px 0;
+	line-height: 1.55;
+}
+
+.cartwin-help .cartwin-help-item {
+	border: 1px solid var(--cb-line);
+	border-radius: 8px;
+	margin: 0 0 8px;
+	background: var(--cb-card);
+}
+
+.cartwin-help .cartwin-help-item summary {
+	padding: 11px 14px;
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--cb-text);
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.cartwin-help .cartwin-help-item summary::after {
+	content: "+";
+	font-size: 18px;
+	line-height: 1;
+	color: var(--cb-text-3);
+	font-weight: 400;
+}
+
+.cartwin-help .cartwin-help-item[open] summary::after {
+	content: "\2013";
+}
+
+.cartwin-help .cartwin-help-item summary:hover {
+	color: var(--cb-accent-dark);
+}
+
+.cartwin-help .cartwin-help-answer {
+	padding: 0 14px 12px;
+	color: var(--cb-text-2);
+	line-height: 1.6;
+}
+
+.cartwin-help .cartwin-help-answer p,
+.cartwin-help .cartwin-help-answer ol {
+	margin: 8px 0;
+	padding-left: 18px;
+}
+
+.cartwin-help-actions {
+	margin: 4px 0 2px;
+	display: flex;
+	gap: 10px;
+}
+
+/* The cart contents table of a cart detail: product image, roomier typography. */
+.cartwin-table-items td {
+	font-size: 14px;
+}
+
+.cartwin-table-items thead th {
+	font-size: 12.5px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--cb-text-2);
+}
+
+.cartwin-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.cartwin-item-media {
+	flex: none;
+	line-height: 0;
+}
+
+.cartwin-item-media img {
+	display: block;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--cb-line);
+	border-radius: 8px;
+	object-fit: cover;
+}
+
+.cartwin-item-name {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.cartwin-item-name a {
+	font-weight: 600;
+	color: var(--cb-text) !important;
+}
+
+.cartwin-item-name .cartwin-muted {
+	font-size: 12px;
+}
+
+.cartwin-table-items .cartwin-table-total td {
+	font-weight: 700;
+	font-size: 14px;
+}
+
+/* The carts list: the actions column keeps its three small buttons on one line. */
+.cartwin-table .column-actions {
+	white-space: nowrap;
+}
+
+.cartwin-table .column-actions .button-small {
+	margin-right: 4px;
+}
+
+/* The send-a-test row: input and button share one line with a gap. */
+.cartwin-test-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 6px 0 0;
+}
+
+.cartwin-test-row input.regular-text {
+	width: 100%;
+	max-width: 260px;
+	margin: 0;
+	flex: 1 1 180px;
+}
+
+.cartwin-test-row .button {
+	margin: 0;
+	flex: none;
+}
+
+/* The email preview opens in a centered modal instead of pushing the page down. */
+.cartwin-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cartwin-modal[hidden] {
+	display: none;
+}
+
+.cartwin-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.65);
+}
+
+.cartwin-modal-box {
+	position: relative;
+	width: min(860px, 92vw);
+	height: min(86vh, 900px);
+	background: #ffffff;
+	border-radius: 10px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+	display: flex;
+	align-items: stretch;
+	justify-content: center;
+	overflow: hidden;
+}
+
+.cartwin-modal-box iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: #ffffff;
+}
+
+.cartwin-modal-close {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	z-index: 1;
+	width: 30px;
+	height: 30px;
+	border: 0;
+	border-radius: 50%;
+	background: #1f2937;
+	color: #ffffff;
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.cartwin-modal-close:hover {
+	background: #111827;
+}

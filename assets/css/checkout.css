@@ -1,0 +1,33 @@
+/* CartWin: consent rows on the checkout page. */
+
+.cartwin-consent {
+	margin: 0 0 1.2em;
+	padding: 0;
+}
+
+.cartwin-consent .form-row,
+.cartwin-consent .cartwin-consent-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.4em 1em;
+	margin: 0 0 0.8em;
+	padding: 0;
+}
+
+.cartwin-consent label {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	margin: 0;
+	cursor: pointer;
+}
+
+.cartwin-consent input[type="checkbox"] {
+	margin: 0;
+}
+
+.cartwin-consent .cartwin-no-thanks {
+	font-size: 0.85em;
+	opacity: 0.75;
+}
